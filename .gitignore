@@ -13,8 +13,9 @@ venv/
 *.pem
 *.key
 
-# Generated data and reports
+# Generated data, source extracts, and reports
 data/generated/
+data/source/
 reports/*.json
 !reports/.gitkeep
 

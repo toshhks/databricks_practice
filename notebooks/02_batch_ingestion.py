@@ -20,6 +20,11 @@ BRONZE_USERS_TABLE = f"{CATALOG}.{BRONZE_SCHEMA}.users"
 spark.sql(f"USE CATALOG {CATALOG}")
 spark.sql(f"USE SCHEMA {BRONZE_SCHEMA}")
 
+# Recreate bronze tables so a schema change from mock files to the source
+# Parquet/Avro files can enable Delta features such as timestampNtz.
+spark.sql(f"DROP TABLE IF EXISTS {BRONZE_TAXI_TABLE}")
+spark.sql(f"DROP TABLE IF EXISTS {BRONZE_USERS_TABLE}")
+
 taxi_source = spark.read.parquet(TAXI_FILE_PATH)
 users_source = spark.read.format("avro").load(USERS_FILE_PATH)
 
