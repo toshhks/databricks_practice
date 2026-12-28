@@ -62,4 +62,4 @@ The last cells of `notebooks/01_prepare_sources.py` also read the files with Spa
 
 ## Next module
 
-Read the Parquet and Avro files from the volume and write them as-is to `bronze.taxi` and `bronze.users`.
+Read the Parquet and Avro files from the volume and write them as-is to `bronze.taxi` and `bronze.users`. See [docs/bronze.md](bronze.md).

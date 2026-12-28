@@ -47,6 +47,8 @@ Workspace creation, CLI login, and Unity Catalog objects are described in [docs/
 
 Mock `taxi_trips.parquet` and `users.avro` files are described in [docs/sources.md](docs/sources.md). Run `notebooks/01_prepare_sources.py` to write both files into the landing volume.
 
+Batch ingestion into `bronze.taxi` and `bronze.users` is described in [docs/bronze.md](docs/bronze.md). Run `notebooks/02_batch_ingestion.py` after the landing files exist.
+
 ## Secrets
 
 Do not commit secrets.
