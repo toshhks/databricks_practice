@@ -48,4 +48,4 @@ Expected result:
 
 ## Next module
 
-Generate a mock drivers stream with Faker and write it to `bronze.drivers`.
+Generate a mock drivers stream with Faker and write it to `bronze.drivers`. See [docs/streaming.md](streaming.md).

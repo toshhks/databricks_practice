@@ -49,6 +49,8 @@ Mock `taxi_trips.parquet` and `users.avro` files are described in [docs/sources.
 
 Batch ingestion into `bronze.taxi` and `bronze.users` is described in [docs/bronze.md](docs/bronze.md). Run `notebooks/02_batch_ingestion.py` after the landing files exist.
 
+Drivers streaming, schema evolution, Time Travel, and `RESTORE` are described in [docs/streaming.md](docs/streaming.md). Run `notebooks/03_streaming_drivers.py`.
+
 ## Secrets
 
 Do not commit secrets.
