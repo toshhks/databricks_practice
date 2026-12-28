@@ -45,6 +45,8 @@ See [docs/gitflow.md](docs/gitflow.md) for the full workflow.
 
 Workspace creation, CLI login, and Unity Catalog objects are described in [docs/setup.md](docs/setup.md). Run `notebooks/00_setup.py` to create the `lakehouse` catalog, the four schemas, and the `landing` volume.
 
+Mock `taxi_trips.parquet` and `users.avro` files are described in [docs/sources.md](docs/sources.md). Run `notebooks/01_prepare_sources.py` to write both files into the landing volume.
+
 ## Secrets
 
 Do not commit secrets.
