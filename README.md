@@ -41,6 +41,10 @@ All commit messages, README text, comments, and pull request descriptions are wr
 
 See [docs/gitflow.md](docs/gitflow.md) for the full workflow.
 
+## Setup
+
+Workspace creation, CLI login, and Unity Catalog objects are described in [docs/setup.md](docs/setup.md). Run `notebooks/00_setup.py` to create the `lakehouse` catalog, the four schemas, and the `landing` volume.
+
 ## Secrets
 
 Do not commit secrets.
