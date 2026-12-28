@@ -43,8 +43,9 @@ Expected result:
 
 - both tables exist in `bronze`
 - `DESCRIBE DETAIL` reports `delta`
-- row counts match the landing files (`200` taxi rows and `80` user rows with the current mock generator)
-- bronze still contains invalid taxi rows and null user names
+- row counts match the landing files
+- with the assignment sources, expect `2964624` taxi rows and `2` user rows
+- bronze taxi keeps the source Parquet schema, including timestamp columns
 
 ## Next module
 
