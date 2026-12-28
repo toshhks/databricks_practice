@@ -82,4 +82,4 @@ Expected result:
 
 ## Next module
 
-Generate mock `taxi_trips.parquet` and `users.avro` files and upload them to the landing volume.
+Generate mock `taxi_trips.parquet` and `users.avro` files and place them in the landing volume. See [docs/sources.md](sources.md).
