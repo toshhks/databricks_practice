@@ -1,0 +1,53 @@
+# Databricks Lakehouse Practice
+
+Practice project that implements a Databricks Unified Lakehouse pipeline: Unity Catalog setup, batch and streaming ingestion, Delta Time Travel, medallion tables, Delta Live Tables, governance, a JSON workflow report, and Databricks Asset Bundles.
+
+## Stack
+
+| Component | Role |
+| --- | --- |
+| Databricks | Lakehouse platform and compute |
+| Unity Catalog | Catalog, schemas, volume, grants |
+| Delta Lake | Bronze, silver, and gold tables |
+| Structured Streaming | Mock drivers ingestion |
+| Delta Live Tables | Declarative replica of the pipeline |
+| Databricks Asset Bundles | Packaging and deployment |
+
+## Repository layout
+
+```text
+.
+├── README.md
+├── databricks.yml
+├── resources/            # Bundle jobs and DLT pipeline
+├── docs/                 # Setup, GitFlow, runbook
+├── scripts/              # Mock source file generation
+├── src/lakehouse/        # Shared Python modules
+├── notebooks/            # Step-by-step Databricks notebooks
+├── dlt/                  # Delta Live Tables pipeline
+├── data/generated/       # Local mock parquet/avro (gitignored)
+└── reports/              # Workflow JSON report (gitignored)
+```
+
+Files under `src/`, `notebooks/`, `dlt/`, `scripts/`, and `resources/` appear in later feature branches.
+
+## Branching
+
+- `main` — stable. No direct commits. Updated only by pull requests from `dev`.
+- `dev` — integration branch. All feature work merges here first.
+- Feature branches — created from `dev`, named with prefixes such as `feat/`, `fix/`, `chore/`, `test/`, `docs/`, `refactor/`.
+
+All commit messages, README text, comments, and pull request descriptions are written in English. Use Conventional Commits (for example `chore: initialize repository`).
+
+See [docs/gitflow.md](docs/gitflow.md) for the full workflow.
+
+## Secrets
+
+Do not commit secrets.
+
+- Keep Databricks tokens and host URLs in the local CLI profile or a gitignored `.env`.
+- Never commit `.databrickscfg`, personal access tokens, or generated credentials.
+
+## Development
+
+Work happens on feature branches cut from `dev`. Open a pull request into `dev`. After the block is accepted, open a release pull request from `dev` into `main`.

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Databricks / local credentials
+.databrickscfg
+.databricks/
+.bundle/
+*.pem
+*.key
+
+# Generated data and reports
+data/generated/
+reports/*.json
+!reports/.gitkeep
+
+# Notebooks and editors
+.ipynb_checkpoints/
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
