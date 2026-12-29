@@ -75,4 +75,4 @@ Expected result:
 
 ## Next module
 
-Create the `innowise` group, grant read access on `gold`, then revoke a privilege.
+Create the `innowise` group, grant read access on `gold`, then revoke a privilege. See [docs/security.md](security.md).
