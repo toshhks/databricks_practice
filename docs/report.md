@@ -54,4 +54,4 @@ Expected result:
 
 ## Next module
 
-Package the notebooks and DLT pipeline with Databricks Asset Bundles.
+Package the notebooks and DLT pipeline with Databricks Asset Bundles. See [docs/bundles.md](bundles.md).
