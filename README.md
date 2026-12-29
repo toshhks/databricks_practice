@@ -59,13 +59,10 @@ Trip enrichment into `gold.enriched_trips` is described in [docs/enrichment.md](
 
 The DLT replica is described in [docs/dlt.md](docs/dlt.md). Run `notebooks/07_dlt_setup.py`, then start a pipeline from `dlt/pipeline.py`.
 
-<<<<<<< Updated upstream
-=======
 Governance grants and the `SELECT` revoke demo are described in [docs/security.md](docs/security.md). Run `notebooks/08_security_governance.py`.
 
 The workflow JSON report is described in [docs/report.md](docs/report.md). Run `notebooks/09_workflow_report.py`.
 
->>>>>>> Stashed changes
 ## Secrets
 
 Do not commit secrets.
