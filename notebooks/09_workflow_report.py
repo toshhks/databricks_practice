@@ -94,23 +94,52 @@ def load_json_if_exists(path: str):
         return None
 
 
+def is_lakehouse_dlt_pipeline(name: str | None) -> bool:
+    if not name:
+        return False
+    return "lakehouse_dlt" in name.lower()
+
+
 def dlt_pipeline_status() -> dict:
-    result = {"pipeline_name": "lakehouse_dlt", "found": False}
+    result = {
+        "pipeline_name": None,
+        "accepted_names": [
+            "lakehouse_dlt",
+            "lakehouse_dlt_bundle",
+            "[dev ...] lakehouse_dlt_bundle",
+        ],
+        "found": False,
+    }
     try:
         from databricks.sdk import WorkspaceClient
 
         client = WorkspaceClient()
-        for pipeline in client.pipelines.list_pipelines():
-            if pipeline.name == "lakehouse_dlt":
-                result["found"] = True
-                result["pipeline_id"] = pipeline.pipeline_id
-                result["state"] = str(pipeline.state) if pipeline.state else None
-                latest = client.pipelines.get(pipeline.pipeline_id).latest_updates
-                if latest:
-                    update = latest[0]
-                    result["latest_update_id"] = update.update_id
-                    result["latest_update_state"] = str(update.state)
-                break
+        matches = [
+            pipeline
+            for pipeline in client.pipelines.list_pipelines()
+            if is_lakehouse_dlt_pipeline(pipeline.name)
+        ]
+        if not matches:
+            return result
+
+        preferred = next(
+            (
+                pipeline
+                for pipeline in matches
+                if pipeline.name and "lakehouse_dlt_bundle" in pipeline.name.lower()
+            ),
+            matches[0],
+        )
+        result["found"] = True
+        result["pipeline_name"] = preferred.name
+        result["pipeline_id"] = preferred.pipeline_id
+        result["state"] = str(preferred.state) if preferred.state else None
+        result["matched_pipelines"] = [pipeline.name for pipeline in matches]
+        latest = client.pipelines.get(preferred.pipeline_id).latest_updates
+        if latest:
+            update = latest[0]
+            result["latest_update_id"] = update.update_id
+            result["latest_update_state"] = str(update.state)
     except Exception as error:
         result["error"] = str(error)
     return result
@@ -193,9 +222,15 @@ silver_ok = (
     and silver_users is not None
     and (notebook_counts[f"{CATALOG}.silver.taxi"] or 0) > 0
     and (notebook_counts[f"{CATALOG}.silver.drivers"] or 0) > 0
+    and (notebook_counts[f"{CATALOG}.silver.users"] or 0) > 0
     and invalid_silver_taxi == 0
     and invalid_silver_drivers == 0
     and null_silver_users == 0
+    and "description" in silver_taxi.columns
+    and "ingest_time" in silver_taxi.columns
+    and "ingest_time" in silver_drivers.columns
+    and "ingest_time" in silver_users.columns
+    and "registration_date" in silver_users.columns
 )
 
 # COMMAND ----------
@@ -208,16 +243,54 @@ if table_exists(f"{CATALOG}.gold.taxi_metrics"):
 
 clustering_columns = taxi_metrics_detail.get("clusteringColumns") or []
 gold_history_ops = {}
+gold_history_rows = {}
 for table_name in (
     f"{CATALOG}.gold.taxi_metrics",
     f"{CATALOG}.gold.driver_metrics",
     f"{CATALOG}.gold.user_metrics",
 ):
     if table_exists(table_name):
-        gold_history_ops[table_name] = [
-            str(row.operation)
+        gold_history_rows[table_name] = [
+            row.asDict()
             for row in spark.sql(f"DESCRIBE HISTORY {table_name}").collect()
         ]
+        gold_history_ops[table_name] = [
+            str(row.get("operation") or "")
+            for row in gold_history_rows[table_name]
+        ]
+
+def history_has_optimize(history_rows: list[dict]) -> bool:
+    return any("OPTIMIZE" in str(row.get("operation") or "").upper() for row in history_rows)
+
+
+def history_has_zorder(history_rows: list[dict]) -> bool:
+    for row in history_rows:
+        blob = f"{row.get('operation') or ''} {row.get('operationParameters') or {}}".upper()
+        if "ZORDER" in blob:
+            return True
+    return False
+
+
+gold_optimize_ok = all(
+    history_has_optimize(gold_history_rows.get(table_name, []))
+    for table_name in (
+        f"{CATALOG}.gold.taxi_metrics",
+        f"{CATALOG}.gold.driver_metrics",
+        f"{CATALOG}.gold.user_metrics",
+    )
+)
+gold_zorder_ok = history_has_zorder(
+    gold_history_rows.get(f"{CATALOG}.gold.driver_metrics", [])
+)
+ordered_user_counts = []
+if table_exists(f"{CATALOG}.gold.user_metrics"):
+    ordered_user_counts = [
+        row.user_count
+        for row in spark.sql(
+            f"SELECT user_count FROM {CATALOG}.gold.user_metrics ORDER BY user_count DESC"
+        ).collect()
+    ]
+user_metrics_sorted = ordered_user_counts == sorted(ordered_user_counts, reverse=True)
 
 gold_ok = (
     (notebook_counts[f"{CATALOG}.gold.taxi_metrics"] or 0) > 0
@@ -225,6 +298,7 @@ gold_ok = (
     and (notebook_counts[f"{CATALOG}.gold.user_metrics"] or 0) > 0
     and "PULocationID" in clustering_columns
     and "description" in clustering_columns
+    and user_metrics_sorted
 )
 
 enriched_count = notebook_counts[f"{CATALOG}.gold.enriched_trips"]
@@ -243,9 +317,13 @@ enrichment_ok = (
 # COMMAND ----------
 
 dlt_status = dlt_pipeline_status()
-dlt_ok = all((dlt_counts[table_name] or 0) > 0 for table_name in DLT_TABLES) and (
-    dlt_counts[f"{CATALOG}.dlt_gold.enriched_trips"]
-    == dlt_counts[f"{CATALOG}.dlt_silver.taxi"]
+dlt_ok = (
+    bool(dlt_status.get("found"))
+    and all((dlt_counts[table_name] or 0) > 0 for table_name in DLT_TABLES)
+    and (
+        dlt_counts[f"{CATALOG}.dlt_gold.enriched_trips"]
+        == dlt_counts[f"{CATALOG}.dlt_silver.taxi"]
+    )
 )
 
 gold_schema_grants = [
@@ -324,6 +402,9 @@ steps = [
             "user_metrics": notebook_counts[f"{CATALOG}.gold.user_metrics"],
             "clustering_columns": clustering_columns,
             "history_operations": gold_history_ops,
+            "optimize_seen": gold_optimize_ok,
+            "zorder_seen": gold_zorder_ok,
+            "user_metrics_sorted": user_metrics_sorted,
         },
     ),
     step_result(

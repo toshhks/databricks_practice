@@ -25,11 +25,10 @@ Practice project that implements a Databricks Unified Lakehouse pipeline: Unity 
 ├── src/lakehouse/        # Shared Python modules
 ├── notebooks/            # Step-by-step Databricks notebooks
 ├── dlt/                  # Delta Live Tables pipeline
-├── data/generated/       # Local mock parquet/avro (gitignored)
+├── data/source/          # Assignment parquet/avro copies (gitignored)
+├── data/generated/       # Optional local mock parquet/avro (gitignored)
 └── reports/              # Workflow JSON report (gitignored)
 ```
-
-Files under `src/`, `notebooks/`, `dlt/`, `scripts/`, and `resources/` appear in later feature branches.
 
 ## Branching
 
@@ -45,7 +44,7 @@ See [docs/gitflow.md](docs/gitflow.md) for the full workflow.
 
 Workspace creation, CLI login, and Unity Catalog objects are described in [docs/setup.md](docs/setup.md). Run `notebooks/00_setup.py` to create the `lakehouse` catalog, the four schemas, and the `landing` volume.
 
-Mock `taxi_trips.parquet` and `users.avro` files are described in [docs/sources.md](docs/sources.md). Run `notebooks/01_prepare_sources.py` to write both files into the landing volume.
+Assignment `taxi_trips.parquet` and `users.avro` files are described in [docs/sources.md](docs/sources.md). Upload them to the landing volume if needed, then run `notebooks/01_check_sources.py`. Do not run `notebooks/01_prepare_sources.py` after the assignment files are in the volume: that notebook overwrites them.
 
 Batch ingestion into `bronze.taxi` and `bronze.users` is described in [docs/bronze.md](docs/bronze.md). Run `notebooks/02_batch_ingestion.py` after the landing files exist.
 
@@ -57,7 +56,7 @@ Gold aggregations, Liquid Clustering, Z-Order, and `OPTIMIZE` are described in [
 
 Trip enrichment into `gold.enriched_trips` is described in [docs/enrichment.md](docs/enrichment.md). Run `notebooks/06_enrichment.py`.
 
-The DLT replica is described in [docs/dlt.md](docs/dlt.md). Run `notebooks/07_dlt_setup.py`, then start a pipeline from `dlt/pipeline.py`.
+The DLT replica is described in [docs/dlt.md](docs/dlt.md). Run `notebooks/07_dlt_setup.py`, then start pipeline `lakehouse_dlt` or the bundle pipeline `lakehouse_dlt_bundle` from `dlt/pipeline.py`.
 
 Governance grants and the `SELECT` revoke demo are described in [docs/security.md](docs/security.md). Run `notebooks/08_security_governance.py`.
 

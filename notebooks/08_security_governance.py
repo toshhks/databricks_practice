@@ -86,8 +86,47 @@ def try_sdk_identities() -> dict:
     return result
 
 
+def user_is_group_member() -> bool:
+    try:
+        from databricks.sdk import WorkspaceClient
+
+        client = WorkspaceClient()
+        groups = list(client.groups.list(filter=f'displayName eq "{GROUP_NAME}"'))
+        if not groups:
+            return False
+        group = client.groups.get(groups[0].id)
+        members = group.members or []
+        for member in members:
+            display = str(getattr(member, "display", "") or "")
+            value = str(getattr(member, "value", "") or "")
+            if USER_EMAIL.lower() in display.lower() or USER_EMAIL.lower() in value.lower():
+                return True
+            ref = str(getattr(member, "ref", "") or "")
+            if USER_EMAIL.lower() in ref.lower():
+                return True
+        users = list(client.users.list(filter=f'userName eq "{USER_EMAIL}"'))
+        if not users:
+            return False
+        user_id = users[0].id
+        return any(str(getattr(member, "value", "")) == str(user_id) for member in members)
+    except Exception as error:
+        print(f"Group membership check skipped: {error}")
+        return False
+
+
 identity_result = try_sdk_identities()
+identity_result["user_in_group"] = user_is_group_member()
 print(json.dumps(identity_result, indent=2))
+if not identity_result["user_created_or_exists"] or not identity_result["group_created_or_exists"]:
+    raise RuntimeError(
+        "Create user innowise@innowise.com and group innowise in "
+        "Settings → Identity and access, then rerun this notebook."
+    )
+if not identity_result["user_in_group"]:
+    raise RuntimeError(
+        "User innowise@innowise.com is not a member of group innowise. "
+        "Add the user to the group, then rerun this notebook."
+    )
 
 # COMMAND ----------
 

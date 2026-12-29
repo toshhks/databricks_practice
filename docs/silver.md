@@ -32,7 +32,7 @@ This module reads bronze tables, applies the task cleaning rules, and writes Del
 - add `registration_date`
 - drop duplicate records
 
-The assignment `users.avro` file has no registration timestamp. `registration_date` is therefore set to the silver load date.
+The assignment `users.avro` file has `name`, `favorite_color`, and `favorite_numbers`, and no registration timestamp. `registration_date` is therefore set to the silver load date. This keeps the required `registration_date` column for `gold.user_metrics`.
 
 ## Run
 

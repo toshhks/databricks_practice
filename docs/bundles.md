@@ -36,6 +36,8 @@ Install the Databricks CLI and authenticate:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 databricks --version
+
+If `/usr/local/bin` is not writable, install the CLI into `~/.local/bin` instead of using `sudo`.
 databricks auth login --host https://<your-workspace-host>
 databricks current-user me
 ```
@@ -73,4 +75,4 @@ Free Edition allows one active pipeline per pipeline type. If a pipeline update 
 
 ## Next module
 
-The implementation modules are complete. Merge the bundle pull request into `dev`, then open a release pull request from `dev` into `main` when the project is ready to publish.
+After the compliance fixes are merged into `dev`, open a release pull request from `dev` into `main`.

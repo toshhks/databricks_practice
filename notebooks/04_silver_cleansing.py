@@ -121,8 +121,21 @@ if silver_taxi_df.filter(
     | (F.col("trip_distance") <= 0)
     | (F.col("fare_amount") <= 0)
     | F.col("passenger_count").isNull()
+    | F.col("trip_distance").isNull()
+    | F.col("fare_amount").isNull()
 ).count():
     raise RuntimeError("silver.taxi still contains invalid trips")
+
+invalid_description = silver_taxi_df.filter(
+    ((F.col("payment_type") == 1) & (F.col("description") != "Credit Card"))
+    | ((F.col("payment_type") == 2) & (F.col("description") != "Cash"))
+    | (
+        (~F.col("payment_type").isin(1, 2) | F.col("payment_type").isNull())
+        & (F.col("description") != "Other")
+    )
+).count()
+if invalid_description:
+    raise RuntimeError("silver.taxi description mapping does not match payment_type")
 
 if bronze_drivers_count == 0:
     raise RuntimeError("bronze.drivers is empty; rerun notebooks/03_streaming_drivers.py")
