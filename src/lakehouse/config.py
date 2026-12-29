@@ -39,3 +39,11 @@ GOLD_ENRICHED_TRIPS_TABLE = f"{CATALOG}.{GOLD_SCHEMA}.enriched_trips"
 
 DLT_TAXI_LANDING_DIR = f"{VOLUME_PATH}/dlt/taxi"
 DLT_USERS_LANDING_DIR = f"{VOLUME_PATH}/dlt/users"
+<<<<<<< Updated upstream
+=======
+
+SECURITY_GROUP = "innowise"
+SECURITY_USER = "innowise@innowise.com"
+SECURITY_REPORT_PATH = f"{VOLUME_PATH}/reports/security_grants.json"
+WORKFLOW_REPORT_PATH = f"{VOLUME_PATH}/reports/workflow_report.json"
+>>>>>>> Stashed changes
