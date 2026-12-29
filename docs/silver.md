@@ -62,4 +62,4 @@ Expected result:
 
 ## Next module
 
-Build gold aggregates and apply Liquid Clustering, Z-Order, and `OPTIMIZE`.
+Build gold aggregates and apply Liquid Clustering, Z-Order, and `OPTIMIZE`. See [docs/gold.md](gold.md).

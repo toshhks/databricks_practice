@@ -53,6 +53,8 @@ Drivers streaming, schema evolution, Time Travel, and `RESTORE` are described in
 
 Silver cleansing into `silver.taxi`, `silver.drivers`, and `silver.users` is described in [docs/silver.md](docs/silver.md). Run `notebooks/04_silver_cleansing.py`.
 
+Gold aggregations, Liquid Clustering, Z-Order, and `OPTIMIZE` are described in [docs/gold.md](docs/gold.md). Run `notebooks/05_gold_aggregations.py`.
+
 ## Secrets
 
 Do not commit secrets.
