@@ -55,6 +55,8 @@ Silver cleansing into `silver.taxi`, `silver.drivers`, and `silver.users` is des
 
 Gold aggregations, Liquid Clustering, Z-Order, and `OPTIMIZE` are described in [docs/gold.md](docs/gold.md). Run `notebooks/05_gold_aggregations.py`.
 
+Trip enrichment into `gold.enriched_trips` is described in [docs/enrichment.md](docs/enrichment.md). Run `notebooks/06_enrichment.py`.
+
 ## Secrets
 
 Do not commit secrets.
