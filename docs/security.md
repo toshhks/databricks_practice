@@ -69,4 +69,4 @@ Expected result:
 
 ## Next module
 
-Generate a JSON workflow report with row counts and step results.
+Generate a JSON workflow report with row counts and step results. See [docs/report.md](report.md).
