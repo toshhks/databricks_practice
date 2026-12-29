@@ -15,7 +15,6 @@
 # COMMAND ----------
 
 import sys
-import time
 
 from pyspark.sql.types import (
     DoubleType,
@@ -31,8 +30,8 @@ BRONZE_DRIVERS_TABLE = "lakehouse.bronze.drivers"
 VOLUME_PATH = "/Volumes/lakehouse/raw_files/landing"
 CHECKPOINT_V1 = f"{VOLUME_PATH}/checkpoints/bronze_drivers"
 CHECKPOINT_V2 = f"{VOLUME_PATH}/checkpoints/bronze_drivers_v2"
-ROWS_PER_SECOND = 5
-STREAM_SECONDS = 20
+ROWS_PER_BATCH = 40
+STREAM_RUNS = 3
 
 DRIVERS_SCHEMA_V1 = StructType(
     [
@@ -108,30 +107,42 @@ def write_drivers_batch(include_phone: bool, schema: StructType):
 
 def start_driver_stream(include_phone: bool, checkpoint_path: str):
     schema = DRIVERS_SCHEMA_V2 if include_phone else DRIVERS_SCHEMA_V1
+    # Serverless notebooks do not support ProcessingTime triggers.
+    # rate-micro-batch + availableNow keeps Structured Streaming, checkpoints,
+    # and foreachBatch while remaining compatible with this cluster type.
     rate_stream = (
-        spark.readStream.format("rate")
-        .option("rowsPerSecond", ROWS_PER_SECOND)
+        spark.readStream.format("rate-micro-batch")
+        .option("rowsPerBatch", ROWS_PER_BATCH)
         .load()
     )
     return (
         rate_stream.writeStream.foreachBatch(write_drivers_batch(include_phone, schema))
         .option("checkpointLocation", checkpoint_path)
-        .trigger(processingTime="5 seconds")
+        .trigger(availableNow=True)
         .start()
     )
 
 
-def wait_for_table_growth(previous_count: int, timeout_seconds: int = 45) -> int:
-    deadline = time.time() + timeout_seconds
-    while time.time() < deadline:
-        if spark.catalog.tableExists(BRONZE_DRIVERS_TABLE):
-            current_count = spark.table(BRONZE_DRIVERS_TABLE).count()
-            if current_count > previous_count:
-                return current_count
-        time.sleep(3)
-    raise TimeoutError(
-        f"{BRONZE_DRIVERS_TABLE} did not grow beyond {previous_count} rows"
+def run_driver_stream(include_phone: bool, checkpoint_path: str, runs: int = STREAM_RUNS) -> int:
+    previous_count = (
+        spark.table(BRONZE_DRIVERS_TABLE).count()
+        if spark.catalog.tableExists(BRONZE_DRIVERS_TABLE)
+        else 0
     )
+    for run_number in range(1, runs + 1):
+        query = start_driver_stream(include_phone, checkpoint_path)
+        query.awaitTermination()
+        current_count = spark.table(BRONZE_DRIVERS_TABLE).count()
+        if current_count <= previous_count:
+            raise RuntimeError(
+                f"{BRONZE_DRIVERS_TABLE} did not grow on streaming run {run_number}"
+            )
+        print(
+            f"Streaming run {run_number}/{runs}: "
+            f"{BRONZE_DRIVERS_TABLE} rows {previous_count} -> {current_count}"
+        )
+        previous_count = current_count
+    return previous_count
 
 # COMMAND ----------
 
@@ -164,18 +175,15 @@ print("Columns:", table_columns())
 
 # COMMAND ----------
 
-query_v1 = start_driver_stream(include_phone=False, checkpoint_path=CHECKPOINT_V1)
-count_after_v1 = wait_for_table_growth(previous_count=0)
-print(f"Stream v1 is ingesting. bronze.drivers rows: {count_after_v1}")
+count_after_v1 = run_driver_stream(include_phone=False, checkpoint_path=CHECKPOINT_V1)
+print(f"Stream v1 ingested drivers. bronze.drivers rows: {count_after_v1}")
 display(spark.table(BRONZE_DRIVERS_TABLE).limit(10))
 display(dbutils.fs.ls(CHECKPOINT_V1))
 
 # COMMAND ----------
 
-query_v1.stop()
-query_v1.awaitTermination()
 version_before_phone = current_table_version()
-print(f"Stopped stream v1. Version before phone: {version_before_phone}")
+print(f"Stream v1 finished. Version before phone: {version_before_phone}")
 print("Columns after v1:", table_columns())
 if "phone" in table_columns():
     raise RuntimeError("phone must not exist before schema evolution")
@@ -187,19 +195,16 @@ if "phone" in table_columns():
 
 # COMMAND ----------
 
-query_v2 = start_driver_stream(include_phone=True, checkpoint_path=CHECKPOINT_V2)
-count_after_v2 = wait_for_table_growth(previous_count=count_after_v1)
-print(f"Stream v2 is ingesting. bronze.drivers rows: {count_after_v2}")
+count_after_v2 = run_driver_stream(include_phone=True, checkpoint_path=CHECKPOINT_V2)
+print(f"Stream v2 ingested drivers. bronze.drivers rows: {count_after_v2}")
 print("Columns after v2:", table_columns())
 display(spark.table(BRONZE_DRIVERS_TABLE).limit(10))
 
 # COMMAND ----------
 
-query_v2.stop()
-query_v2.awaitTermination()
 if "phone" not in table_columns():
     raise RuntimeError("Schema evolution failed: phone column is missing")
-print("Stopped stream v2. phone column is present.")
+print("Stream v2 finished. phone column is present.")
 display(spark.sql(f"DESCRIBE HISTORY {BRONZE_DRIVERS_TABLE}"))
 
 # COMMAND ----------

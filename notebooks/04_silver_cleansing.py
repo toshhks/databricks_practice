@@ -124,6 +124,11 @@ if silver_taxi_df.filter(
 ).count():
     raise RuntimeError("silver.taxi still contains invalid trips")
 
+if bronze_drivers_count == 0:
+    raise RuntimeError("bronze.drivers is empty; rerun notebooks/03_streaming_drivers.py")
+if silver_drivers_count == 0:
+    raise RuntimeError("silver.drivers is empty after cleansing")
+
 if silver_drivers_df.filter(
     (F.col("experience") <= 0) | (~F.col("rating").between(1.0, 5.0))
 ).count():
