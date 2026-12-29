@@ -66,4 +66,4 @@ Expected result:
 
 ## Next module
 
-Create `gold.enriched_trips` by adding a synthetic `driver_id` to taxi trips and joining driver profiles.
+Create `gold.enriched_trips` by adding a synthetic `driver_id` to taxi trips and joining driver profiles. See [docs/enrichment.md](enrichment.md).
