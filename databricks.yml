@@ -1,0 +1,21 @@
+bundle:
+  name: lakehouse_practice
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog used by the lakehouse pipeline
+    default: lakehouse
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      root_path: ~/.bundle/${bundle.name}/${bundle.target}
+  prod:
+    mode: production
+    workspace:
+      root_path: ~/.bundle/${bundle.name}/${bundle.target}

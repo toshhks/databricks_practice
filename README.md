@@ -63,6 +63,8 @@ Governance grants and the `SELECT` revoke demo are described in [docs/security.m
 
 The workflow JSON report is described in [docs/report.md](docs/report.md). Run `notebooks/09_workflow_report.py`.
 
+Bundle packaging and deployment are described in [docs/bundles.md](docs/bundles.md). Validate with `databricks bundle validate`, then deploy with `databricks bundle deploy -t dev`.
+
 ## Secrets
 
 Do not commit secrets.

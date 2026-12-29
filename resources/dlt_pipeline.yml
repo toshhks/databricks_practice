@@ -1,0 +1,10 @@
+resources:
+  pipelines:
+    lakehouse_dlt:
+      name: lakehouse_dlt_bundle
+      catalog: ${var.catalog}
+      schema: dlt_bronze
+      serverless: true
+      libraries:
+        - file:
+            path: ../dlt/pipeline.py
