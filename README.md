@@ -57,6 +57,8 @@ Gold aggregations, Liquid Clustering, Z-Order, and `OPTIMIZE` are described in [
 
 Trip enrichment into `gold.enriched_trips` is described in [docs/enrichment.md](docs/enrichment.md). Run `notebooks/06_enrichment.py`.
 
+The DLT replica is described in [docs/dlt.md](docs/dlt.md). Run `notebooks/07_dlt_setup.py`, then start a pipeline from `dlt/pipeline.py`.
+
 ## Secrets
 
 Do not commit secrets.

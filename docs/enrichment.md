@@ -21,10 +21,10 @@ Driver columns are stored as `driver_name`, `car_number`, `driver_experience`, `
 
 1. Confirm that silver tables exist and both `silver.taxi` and `silver.drivers` are not empty.
 2. In the Git folder, switch to `feat/enriched-trips` or to `dev` after the enrichment pull request is merged.
-4. Pull the latest commit.
-5. Open `notebooks/06_enrichment.py`.
-6. Attach serverless compute.
-7. Run all cells.
+3. Pull the latest commit.
+4. Open `notebooks/06_enrichment.py`.
+5. Attach serverless compute.
+6. Run all cells.
 
 ## Verify
 
@@ -49,4 +49,4 @@ Expected result:
 
 ## Next module
 
-Recreate the pipeline with Delta Live Tables in separate `dlt_*` schemas.
+Recreate the pipeline with Delta Live Tables in separate `dlt_*` schemas. See [docs/dlt.md](dlt.md).
