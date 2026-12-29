@@ -19,6 +19,19 @@ display(dbutils.fs.ls(VOLUME_PATH))
 taxi = spark.read.parquet(TAXI_FILE_PATH)
 users = spark.read.format("avro").load(USERS_FILE_PATH)
 
+required_taxi_columns = {
+    "passenger_count",
+    "trip_distance",
+    "fare_amount",
+    "payment_type",
+    "PULocationID",
+}
+missing_taxi_columns = required_taxi_columns - set(taxi.columns)
+if missing_taxi_columns:
+    raise RuntimeError(f"taxi_trips.parquet is missing columns: {sorted(missing_taxi_columns)}")
+if "name" not in users.columns:
+    raise RuntimeError("users.avro is missing the name column")
+
 taxi_count = taxi.count()
 users_count = users.count()
 

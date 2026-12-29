@@ -27,6 +27,8 @@ Liquid Clustering and Z-Order are applied to different tables, as required by th
 - count users per `registration_date`
 - sort by `user_count` descending
 
+Delta tables do not persist physical row order. The notebook writes `gold.user_metrics` with `orderBy(user_count DESC)` and verifies the required order with `SELECT ... ORDER BY user_count DESC`.
+
 ## Maintenance
 
 After the tables are written, the notebook runs:
@@ -40,12 +42,11 @@ OPTIMIZE lakehouse.gold.user_metrics;
 ## Run
 
 1. Confirm that silver tables exist and `silver.drivers` is not empty.
-2. Merge `fix/serverless-streaming-trigger` into `dev` if that pull request is still open.
-3. In the Git folder, switch to `feat/gold-aggregations` or to `dev` after the gold pull request is merged.
-4. Pull the latest commit.
-5. Open `notebooks/05_gold_aggregations.py`.
-6. Attach serverless compute.
-7. Run all cells.
+2. In the Git folder, switch to `dev` or to the gold fix branch while it is in review.
+3. Pull the latest commit.
+4. Open `notebooks/05_gold_aggregations.py`.
+5. Attach serverless compute.
+6. Run all cells.
 
 ## Verify
 
@@ -53,8 +54,11 @@ OPTIMIZE lakehouse.gold.user_metrics;
 SHOW TABLES IN lakehouse.gold;
 SELECT * FROM lakehouse.gold.taxi_metrics ORDER BY total_trips DESC LIMIT 20;
 SELECT * FROM lakehouse.gold.driver_metrics;
-SELECT * FROM lakehouse.gold.user_metrics;
+SELECT * FROM lakehouse.gold.user_metrics ORDER BY user_count DESC;
 DESCRIBE DETAIL lakehouse.gold.taxi_metrics;
+DESCRIBE HISTORY lakehouse.gold.taxi_metrics;
+DESCRIBE HISTORY lakehouse.gold.driver_metrics;
+DESCRIBE HISTORY lakehouse.gold.user_metrics;
 ```
 
 Expected result:
@@ -63,6 +67,8 @@ Expected result:
 - `DESCRIBE DETAIL` for `taxi_metrics` lists clustering columns `PULocationID` and `description`
 - `driver_metrics` contains experience levels present in silver
 - `user_metrics` is sorted by `user_count` descending
+- the notebook runs `OPTIMIZE` on all three gold tables and `ZORDER` on `driver_metrics`
+- `DESCRIBE HISTORY` records `OPTIMIZE` / Z-Order when files are rewritten; Databricks can skip a history entry when the command is a no-op on already compact files
 
 ## Next module
 

@@ -11,9 +11,9 @@ The report includes:
 - source and batch ingestion checks
 - `bronze.drivers` history, schema evolution, and `RESTORE`
 - silver filter checks
-- gold clustering columns and table history operations
+- gold clustering columns, `OPTIMIZE` / Z-Order history flags, and `user_metrics` sort order
 - enrichment match counts
-- DLT pipeline status
+- DLT pipeline status for `lakehouse_dlt`, `lakehouse_dlt_bundle`, or `[dev ...] lakehouse_dlt_bundle`
 - current `innowise` grants after `REVOKE`
 - `success` or `failed` for each step and for the whole workflow
 
@@ -49,6 +49,8 @@ Expected result:
 
 - `overall_status` is `success`
 - notebook and DLT row counts are present
+- gold clustering columns are present
+- `dlt_pipeline.details.pipeline.found` is `true`
 - `security_governance.details.select_revoked` is `true`
 - `bronze.drivers` currently has no `phone` column
 

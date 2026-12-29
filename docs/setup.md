@@ -30,6 +30,8 @@ curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.s
 databricks --version
 ```
 
+If `/usr/local/bin` is not writable, install the CLI into `~/.local/bin`.
+
 Authenticate against the workspace host URL:
 
 ```bash
@@ -82,4 +84,4 @@ Expected result:
 
 ## Next module
 
-Generate mock `taxi_trips.parquet` and `users.avro` files and place them in the landing volume. See [docs/sources.md](sources.md).
+Place the assignment `taxi_trips.parquet` and `users.avro` files in the landing volume and verify them with `notebooks/01_check_sources.py`. See [docs/sources.md](sources.md).

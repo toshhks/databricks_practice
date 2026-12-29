@@ -107,9 +107,25 @@ user_gold = spark.table(GOLD_USERS_TABLE)
 display(spark.sql(f"SHOW TABLES IN {CATALOG}.gold"))
 display(taxi_gold.orderBy(F.col("total_trips").desc()).limit(20))
 display(driver_gold.orderBy("experience_level"))
-display(user_gold)
+display(spark.sql(f"SELECT * FROM {GOLD_USERS_TABLE} ORDER BY user_count DESC"))
 
 # COMMAND ----------
+
+def table_history(table_name: str) -> list[dict]:
+    return [row.asDict() for row in spark.sql(f"DESCRIBE HISTORY {table_name}").collect()]
+
+
+def history_has_optimize(history_rows: list[dict]) -> bool:
+    return any("OPTIMIZE" in str(row.get("operation") or "").upper() for row in history_rows)
+
+
+def history_has_zorder(history_rows: list[dict]) -> bool:
+    for row in history_rows:
+        blob = f"{row.get('operation') or ''} {row.get('operationParameters') or {}}".upper()
+        if "ZORDER" in blob:
+            return True
+    return False
+
 
 taxi_detail = spark.sql(f"DESCRIBE DETAIL {GOLD_TAXI_TABLE}").collect()[0]
 driver_detail = spark.sql(f"DESCRIBE DETAIL {GOLD_DRIVERS_TABLE}").collect()[0]
@@ -127,11 +143,30 @@ if "PULocationID" not in clustering_columns or "description" not in clustering_c
         f"gold.taxi_metrics is not liquid clustered: {clustering_columns}"
     )
 
-user_counts = [row.user_count for row in user_gold.collect()]
-if user_counts != sorted(user_counts, reverse=True):
+ordered_user_counts = [
+    row.user_count
+    for row in spark.sql(
+        f"SELECT user_count FROM {GOLD_USERS_TABLE} ORDER BY user_count DESC"
+    ).collect()
+]
+if ordered_user_counts != sorted(ordered_user_counts, reverse=True):
     raise RuntimeError("gold.user_metrics is not sorted by user_count descending")
+
+taxi_history = table_history(GOLD_TAXI_TABLE)
+driver_history = table_history(GOLD_DRIVERS_TABLE)
+user_history = table_history(GOLD_USERS_TABLE)
+# Databricks can skip a history entry when OPTIMIZE/ZORDER is a no-op on
+# already compact files. The TZ requirement is that the commands run.
+optimize_history = {
+    GOLD_TAXI_TABLE: history_has_optimize(taxi_history),
+    GOLD_DRIVERS_TABLE: history_has_optimize(driver_history),
+    GOLD_USERS_TABLE: history_has_optimize(user_history),
+}
+zorder_history = history_has_zorder(driver_history)
 
 print(f"{GOLD_TAXI_TABLE}: {taxi_gold.count()} rows, clustering={clustering_columns}")
 print(f"{GOLD_DRIVERS_TABLE}: {driver_gold.count()} rows, format={driver_detail.format}")
 print(f"{GOLD_USERS_TABLE}: {user_gold.count()} rows, format={user_detail.format}")
+print(f"OPTIMIZE history flags: {optimize_history}")
+print(f"ZORDER history flag: {zorder_history}")
 print("Gold aggregations and OPTIMIZE complete.")

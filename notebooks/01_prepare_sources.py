@@ -2,8 +2,9 @@
 # MAGIC %md
 # MAGIC # 01. Prepare mock source files
 # MAGIC
-# MAGIC Generates `taxi_trips.parquet` and `users.avro`, writes them to
-# MAGIC `/Volumes/lakehouse/raw_files/landing`, and verifies that Spark can read both files.
+# MAGIC Generates mock `taxi_trips.parquet` and `users.avro` only when the landing
+# MAGIC volume does not already contain the assignment source files.
+# MAGIC If those files already exist, stop and run `notebooks/01_check_sources.py`.
 
 # COMMAND ----------
 
@@ -25,6 +26,21 @@ TAXI_FILE_PATH = f"{VOLUME_PATH}/taxi_trips.parquet"
 USERS_FILE_PATH = f"{VOLUME_PATH}/users.avro"
 TAXI_TMP_PATH = f"{VOLUME_PATH}/_tmp_taxi_parquet"
 USERS_TMP_PATH = f"{VOLUME_PATH}/_tmp_users_avro"
+
+# COMMAND ----------
+
+existing_files = set()
+try:
+    existing_files = {item.name.rstrip("/") for item in dbutils.fs.ls(VOLUME_PATH)}
+except Exception:
+    existing_files = set()
+
+if "taxi_trips.parquet" in existing_files or "users.avro" in existing_files:
+    raise RuntimeError(
+        "Landing already contains taxi_trips.parquet or users.avro. "
+        "Do not run notebooks/01_prepare_sources.py because it overwrites assignment files. "
+        "Run notebooks/01_check_sources.py instead."
+    )
 
 # COMMAND ----------
 

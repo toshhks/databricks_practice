@@ -1,6 +1,6 @@
-# Mock source files
+# Source files
 
-This module creates the raw landing files required by the task and places them in the Unity Catalog volume.
+This module places the assignment source files in the Unity Catalog volume.
 
 ## Target files
 
@@ -9,56 +9,51 @@ This module creates the raw landing files required by the task and places them i
 | Taxi trips | Parquet | `/Volumes/lakehouse/raw_files/landing/taxi_trips.parquet` |
 | Users | Avro | `/Volumes/lakehouse/raw_files/landing/users.avro` |
 
-## Taxi schema
+## Assignment schemas
 
-- `trip_id`
+Taxi Parquet is the NYC yellow taxi extract. Bronze ingestion keeps the source schema as-is. Silver uses:
+
 - `passenger_count`
 - `trip_distance`
 - `fare_amount`
 - `payment_type`
 - `PULocationID`
-- `tpep_pickup_datetime`
-- `tpep_dropoff_datetime`
 
-The file includes valid trips plus rows with `passenger_count = 0`, `trip_distance = 0`, `fare_amount = 0`, and duplicate records. `payment_type` uses `1`, `2`, `3`, and `4` so the later silver mapping can produce `Credit Card`, `Cash`, and `Other`.
+Users Avro contains:
 
-## Users schema
-
-- `user_id`
 - `name`
-- `email`
-- `signup_ts`
+- `favorite_color`
+- `favorite_numbers`
 
-The file includes valid users plus rows with `name = null` and duplicate `user_id` values.
+The assignment Avro file has no signup timestamp. Silver therefore sets `registration_date` to the silver load date.
 
-## Recommended path: Databricks notebook
+## Required path: keep the assignment files
 
-1. In the Git folder, switch to `feat/mock-sources` or to `dev` after the pull request is merged.
-2. Pull the latest commit.
-3. Open `notebooks/01_prepare_sources.py`.
-4. Attach serverless compute.
-5. Run all cells.
+1. Upload `taxi_trips.parquet` and `users.avro` into `lakehouse.raw_files.landing` if they are not already there.
+2. Run `notebooks/01_check_sources.py`.
 
-The notebook writes both files directly into the landing volume. A separate UI upload is not required for this path.
+Do not run `notebooks/01_prepare_sources.py` after the assignment files are in the volume. That notebook generates mock files and overwrites `taxi_trips.parquet` and `users.avro`. The notebook now stops if those files already exist.
 
-## Alternative path: local generation and UI upload
+The bundle job also uses `notebooks/01_check_sources.py`, not `notebooks/01_prepare_sources.py`.
+
+## Optional path: generate mock files into an empty volume
+
+Use this path only when the landing volume does not contain the assignment files.
 
 ```bash
 python3 -m pip install -r requirements.txt
 python3 scripts/generate_mock_sources.py
 ```
 
-The script writes gitignored files to `data/generated/`. Then upload them in Databricks:
+The script writes gitignored files to `data/generated/`. Upload them to `lakehouse.raw_files.landing`, then run `notebooks/01_check_sources.py`.
 
-1. **New → Add or upload data → Upload files to a volume**.
-2. Select `taxi_trips.parquet` and `users.avro`.
-3. Destination volume: `lakehouse.raw_files.landing`.
+Mock users include `user_id`, `name`, `email`, and `signup_ts`. The implemented silver step still writes `registration_date`. For the assignment Avro schema, that date is the load date.
 
 ## Verify
 
 In Catalog Explorer open `lakehouse` → `raw_files` → `landing`. Both files must be listed.
 
-The last cells of `notebooks/01_prepare_sources.py` also read the files with Spark and check row counts, invalid taxi rows, and null user names.
+`notebooks/01_check_sources.py` reads both files with Spark and checks that they are not empty and that taxi has the columns required by silver and gold.
 
 ## Next module
 

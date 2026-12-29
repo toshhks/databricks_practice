@@ -35,9 +35,9 @@ The generator also emits some `experience <= 0`, ratings outside `[1.0, 5.0]`, a
 4. Attach serverless compute.
 5. Run all cells.
 
-The notebook installs Faker and runs Structured Streaming with `availableNow`, which is the trigger supported on serverless compute. Stream v1 writes drivers without `phone`, stream v2 adds `phone` with `mergeSchema`, then the notebook queries `VERSION AS OF` and runs `RESTORE`.
+The notebook installs Faker and runs Structured Streaming with `availableNow`, which is the trigger supported on serverless compute. Serverless notebooks reject `ProcessingTime`, so the demo uses several `availableNow` micro-batches instead of an unbounded continuous query. Stream v1 writes drivers without `phone`, stream v2 adds `phone` with `mergeSchema`, then the notebook queries `VERSION AS OF` and runs `RESTORE`.
 
-Each stream runs several `availableNow` batches so the table grows and checkpoint files are written to the landing volume.
+Each stream run must increase `bronze.drivers` row count, and checkpoint files must appear in the landing volume.
 
 Re-running the notebook drops `bronze.drivers`, deletes both checkpoints, and repeats the demo from a clean state.
 

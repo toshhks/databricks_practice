@@ -20,7 +20,7 @@ Bronze ingestion does not filter rows, drop duplicates, or add columns.
 
 ## Run
 
-1. Confirm that `notebooks/01_prepare_sources.py` already wrote both landing files.
+1. Confirm that the assignment files are in the landing volume. Run `notebooks/01_check_sources.py` if needed. Do not run `notebooks/01_prepare_sources.py` after those files exist.
 2. In the Git folder, switch to `feat/batch-ingestion` or to `dev` after the pull request is merged.
 3. Pull the latest commit.
 4. Open `notebooks/02_batch_ingestion.py`.

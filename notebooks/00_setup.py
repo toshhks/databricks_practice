@@ -38,7 +38,7 @@ for schema_name in SCHEMAS:
 spark.sql(
     f"""
     CREATE VOLUME IF NOT EXISTS {CATALOG}.{RAW_SCHEMA}.{VOLUME_NAME}
-    COMMENT 'Landing volume for mock source files and streaming checkpoints'
+    COMMENT 'Landing volume for assignment source files and streaming checkpoints'
     """
 )
 
