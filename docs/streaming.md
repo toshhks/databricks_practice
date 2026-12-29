@@ -59,4 +59,4 @@ Expected result after a successful run:
 
 ## Next module
 
-Clean bronze tables and write `silver.taxi`, `silver.drivers`, and `silver.users`.
+Clean bronze tables and write `silver.taxi`, `silver.drivers`, and `silver.users`. See [docs/silver.md](silver.md).

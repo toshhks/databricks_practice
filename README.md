@@ -51,6 +51,8 @@ Batch ingestion into `bronze.taxi` and `bronze.users` is described in [docs/bron
 
 Drivers streaming, schema evolution, Time Travel, and `RESTORE` are described in [docs/streaming.md](docs/streaming.md). Run `notebooks/03_streaming_drivers.py`.
 
+Silver cleansing into `silver.taxi`, `silver.drivers`, and `silver.users` is described in [docs/silver.md](docs/silver.md). Run `notebooks/04_silver_cleansing.py`.
+
 ## Secrets
 
 Do not commit secrets.
