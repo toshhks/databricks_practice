@@ -25,10 +25,14 @@ GOLD_DRIVER_METRICS = f"{CATALOG}.dlt_gold.driver_metrics"
 GOLD_USER_METRICS = f"{CATALOG}.dlt_gold.user_metrics"
 GOLD_ENRICHED_TRIPS = f"{CATALOG}.dlt_gold.enriched_trips"
 
+# NYC taxi parquet stores pickup/dropoff as TIMESTAMP_NTZ.
+TIMESTAMP_NTZ_PROPERTIES = {"delta.feature.timestampNtz": "supported"}
+
 
 @dlt.table(
     name=BRONZE_TAXI,
     comment="Streaming bronze taxi trips loaded from the landing volume",
+    table_properties=TIMESTAMP_NTZ_PROPERTIES,
 )
 def bronze_taxi():
     return (
@@ -61,6 +65,7 @@ def bronze_drivers():
 @dlt.table(
     name=SILVER_TAXI,
     comment="Cleansed taxi trips with payment description",
+    table_properties=TIMESTAMP_NTZ_PROPERTIES,
 )
 @dlt.expect_or_drop("valid_passenger_count", "passenger_count > 0")
 @dlt.expect_or_drop("valid_trip_distance", "trip_distance > 0")
@@ -167,6 +172,7 @@ def gold_user_metrics():
 @dlt.table(
     name=GOLD_ENRICHED_TRIPS,
     comment="Taxi trips left-joined to driver profiles",
+    table_properties=TIMESTAMP_NTZ_PROPERTIES,
 )
 def gold_enriched_trips():
     taxi = spark.read.table(SILVER_TAXI)

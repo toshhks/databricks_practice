@@ -29,6 +29,14 @@ for schema_name in DLT_SCHEMAS:
         """
     )
 
+# Recreate leftover DLT objects so timestampNtz tables can be created
+# with the required Delta table properties.
+for schema_name in DLT_SCHEMAS:
+    for row in spark.sql(f"SHOW TABLES IN {CATALOG}.{schema_name}").collect():
+        table_name = f"{CATALOG}.{schema_name}.{row.tableName}"
+        spark.sql(f"DROP TABLE IF EXISTS {table_name}")
+        spark.sql(f"DROP MATERIALIZED VIEW IF EXISTS {table_name}")
+
 # COMMAND ----------
 
 dbutils.fs.mkdirs(TAXI_DLT_DIR)

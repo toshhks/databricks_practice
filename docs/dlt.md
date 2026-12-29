@@ -20,6 +20,8 @@ Bronze sources:
 
 Silver uses `@dlt.expect_or_drop` for the same quality rules as the notebook pipeline and adds the text `description` column.
 
+The taxi source stores pickup and dropoff as `TIMESTAMP_NTZ`. The DLT taxi tables therefore set `delta.feature.timestampNtz = supported`.
+
 Gold recalculates trips and revenue per zone and left-joins trips to driver profiles.
 
 ## Prepare
@@ -29,7 +31,7 @@ Gold recalculates trips and revenue per zone and left-joins trips to driver prof
 3. Pull the latest commit.
 4. Open `notebooks/07_dlt_setup.py`.
 5. Attach serverless compute.
-6. Run all cells.
+6. Run all cells. The notebook also drops leftover `dlt_*` tables from a failed pipeline update.
 
 ## Create and run the pipeline
 
